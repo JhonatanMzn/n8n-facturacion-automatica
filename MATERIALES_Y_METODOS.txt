@@ -1,0 +1,179 @@
+DESCRIPCIÓN DEL PROYECTO: SISTEMA DE FACTURACIÓN AUTOMÁTICA CON N8N
+
+CONTEXTO Y PROPÓSITO:
+Este proyecto consiste en el desarrollo de una plataforma web de facturación automática diseñada para gestionar el ciclo completo de facturación electrónica en empresas. El sistema permite la creación, gestión, seguimiento y análisis de facturas, así como la administración de clientes, con capacidades de automatización mediante integración con n8n para procesos como el envío de correos electrónicos y la generación de documentos PDF.
+
+ARQUITECTURA DEL SISTEMA:
+El sistema sigue una arquitectura de aplicación web monolítica con los siguientes componentes:
+1. Frontend/Interfaz de Usuario: Aplicación web desarrollada con Streamlit
+2. Backend/API: Clientes de integración (Supabase y n8n) directamente desde la aplicación
+3. Base de Datos: Supabase (PostgreSQL en la nube)
+4. Automatización: n8n para procesos de facturación y comunicación
+
+MATERIALES Y TECNOLOGÍAS UTILIZADAS:
+
+LENGUAJE DE PROGRAMACIÓN Y FRAMEWORK:
+- Python 3.9: Lenguaje de programación principal utilizado para el desarrollo de toda la aplicación
+- Streamlit 1.28.0: Framework para desarrollo de aplicaciones web interactivas que permite crear interfaces de usuario rápidamente, con soporte nativo para visualizaciones de datos y gestión de estado de sesión integrada
+
+BASE DE DATOS Y ALMACENAMIENTO:
+- Supabase 2.0.3: Plataforma Backend-as-a-Service (BaaS) que proporciona una base de datos PostgreSQL en la nube, con API REST automática, autenticación y seguridad integrada, utilizando el cliente Python oficial
+
+PROCESAMIENTO Y ANÁLISIS DE DATOS:
+- Pandas 2.0.3: Biblioteca para manipulación y análisis de datos estructurados, utilizada para el procesamiento de facturas y clientes, agregaciones y cálculos estadísticos, y transformación de datos para visualizaciones
+- Plotly 5.15.0: Biblioteca para visualizaciones interactivas que incluye gráficos de barras, pastel, líneas, dashboards interactivos con integración nativa con Streamlit
+
+GENERACIÓN DE DOCUMENTOS:
+- FPDF2 2.7.8: Biblioteca para generación de archivos PDF utilizada para la creación de facturas en formato PDF con formato profesional que incluye encabezados y estilos, y exportación de documentos facturables
+
+COMUNICACIÓN Y AUTOMATIZACIÓN:
+- n8n: Plataforma de automatización de flujos de trabajo que utiliza webhooks para integración con el sistema, automatización de envío de correos electrónicos, procesamiento de facturas y comunicación con clientes, con capacidad de integración potencial con SUNAT (Superintendencia Nacional de Aduanas y de Administración Tributaria del Perú)
+- Requests 2.31.0: Biblioteca HTTP para Python utilizada para comunicación con APIs externas, envío de peticiones a webhooks de n8n, y manejo de respuestas y errores
+
+UTILIDADES Y HERRAMIENTAS ADICIONALES:
+- OpenPyXL 3.1.2: Biblioteca para manipulación de archivos Excel utilizada para exportación de datos
+- HTTPX 0.24.1: Cliente HTTP asíncrono utilizado como dependencia de Supabase
+
+CONTENEDORIZACIÓN Y DESPLIEGUE:
+- Docker: Sistema de contenedorización de la aplicación que incluye Dockerfile para configuración de imagen Docker, docker-compose.yml para orquestación de servicios, y despliegue en entornos de producción
+- Python 3.9-slim: Imagen base de Docker que proporciona un entorno ligero para la aplicación, con instalación de dependencias del sistema y configuración de salud y reinicio automático
+
+FUNCIONALIDADES PRINCIPALES:
+
+GESTIÓN DE CLIENTES:
+- Registro de clientes con validación de RUC (11 dígitos)
+- Edición de información de clientes
+- Búsqueda y filtrado por razón social, RUC o email
+- Validaciones de formato de RUC y email
+- Historial de facturación por cliente
+- Análisis y métricas por cliente
+
+GESTIÓN DE FACTURAS:
+- Creación de facturas con selección de cliente, agregación de ítems (descripción, cantidad, precio unitario), cálculo automático de subtotal, IGV (18%) y total, fechas de emisión y vencimiento, y generación automática de número de factura
+- Edición de facturas con modificación de información y estados
+- Estados de factura: Pendiente, Pagada, Vencida, Cancelada
+- Búsqueda y filtrado por estado, número de factura o RUC
+- Visualización de detalles completos de factura, cliente e ítems
+- Generación de PDF para exportación de facturas
+- Envío por email mediante integración con n8n para envío automático de facturas por correo
+
+DASHBOARD Y VISUALIZACIONES:
+- Métricas principales: Total facturado, facturas pendientes, IGV recaudado, cantidad de facturas
+- Visualizaciones interactivas: Gráfico de pastel para distribución de facturas por estado, gráfico de barras para montos por estado, gráfico de evolución temporal para facturación mensual, y top clientes por facturación
+- Actividad reciente con listado de últimas facturas creadas
+- Alertas con notificaciones de facturas vencidas y próximas a vencer
+
+ANÁLISIS Y REPORTES:
+- Análisis de facturas con distribución por estado, evolución temporal, top clientes, y tendencias de facturación
+- Análisis de clientes con identificación de clientes activos vs inactivos, promedio de facturas por cliente, y clientes sin facturas
+
+INTEGRACIÓN CON N8N:
+- Webhooks para comunicación con flujos de trabajo de n8n
+- Envío de emails con automatización del envío de facturas por correo electrónico
+- Generación de PDFs con procesamiento de documentos mediante n8n (opcional)
+- Integración SUNAT con capacidad de integración con sistemas de facturación electrónica (futuro)
+
+ESTRUCTURA DE BASE DE DATOS:
+
+TABLAS PRINCIPALES:
+- Tabla clientes: Contiene información de clientes con campos id (UUID), ruc (11 dígitos, único), razon_social, email, telefono (opcional), direccion (opcional), created_at, updated_at
+- Tabla facturas: Contiene información de facturas con campos id (UUID), numero_factura (generado automáticamente por trigger), cliente_id (foreign key), fecha_emision, fecha_vencimiento, subtotal, igv (18%), total, estado (pendiente, pagada, vencida, cancelada), created_at, updated_at
+- Tabla factura_items: Contiene ítems de facturas con campos id (UUID), factura_id (foreign key), descripcion, cantidad, precio_unitario, subtotal
+- Tabla pagos: Contiene información de pagos con campos id (UUID), factura_id (foreign key), fecha_pago, monto, comision (opcional), created_at
+- Tabla transacciones_contables: Contiene transacciones contables con campos id (UUID), fecha, tipo, monto, descripcion, created_at
+
+RELACIONES:
+- Un cliente puede tener múltiples facturas (relación uno a muchos)
+- Una factura puede tener múltiples ítems (relación uno a muchos)
+- Una factura puede tener múltiples pagos (relación uno a muchos)
+
+FLUJOS DE TRABAJO PRINCIPALES:
+
+FLUJO DE CREACIÓN DE FACTURA:
+1. Usuario selecciona cliente o crea uno nuevo
+2. Usuario agrega ítems a la factura (descripción, cantidad, precio)
+3. Sistema calcula automáticamente subtotal, IGV y total
+4. Usuario ingresa fechas de emisión y vencimiento
+5. Sistema genera número de factura automáticamente (trigger en base de datos)
+6. Factura se guarda en Supabase
+7. Ítems se guardan en la tabla factura_items
+8. Usuario puede generar PDF o enviar por email mediante n8n
+
+FLUJO DE ENVÍO DE FACTURA POR EMAIL:
+1. Usuario selecciona factura y hace clic en "Enviar Email"
+2. Sistema obtiene datos de la factura y cliente desde Supabase
+3. Sistema construye payload con información de factura e ítems
+4. Sistema envía payload al webhook de n8n
+5. n8n procesa el webhook y envía correo electrónico al cliente
+6. Sistema muestra confirmación al usuario
+
+FLUJO DE GENERACIÓN DE PDF:
+1. Usuario selecciona factura y hace clic en "Generar PDF"
+2. Sistema obtiene datos de factura, cliente e ítems desde Supabase
+3. Sistema genera PDF utilizando FPDF2
+4. PDF se genera en memoria y se ofrece para descarga
+5. Usuario descarga el archivo PDF
+
+CARACTERÍSTICAS TÉCNICAS:
+
+VALIDACIONES:
+- RUC: Validación de 11 dígitos
+- Email: Validación de formato de email
+- Fechas: Validación de que fecha de vencimiento no sea anterior a fecha de emisión
+- Campos Obligatorios: Validación de campos requeridos antes de guardar
+
+SEGURIDAD:
+- Credenciales: Almacenamiento seguro de credenciales en .streamlit/secrets.toml
+- Conexión Segura: Comunicación HTTPS con Supabase y n8n
+- Validación de Datos: Validación de entrada de datos en el cliente
+- Health Checks: Verificación de conexión con servicios externos
+
+RENDIMIENTO:
+- Consultas Optimizadas: Uso de consultas eficientes en Supabase
+- Caché de Sesión: Gestión de estado en sesión de Streamlit
+- Límites de Datos: Limitación de resultados en consultas grandes
+- Carga Asíncrona: Uso de spinners durante operaciones asíncronas
+
+DESPLIEGUE Y CONFIGURACIÓN:
+
+REQUISITOS DEL SISTEMA:
+- Python 3.9 o superior
+- Docker y Docker Compose (para despliegue en contenedores)
+- Credenciales de Supabase (URL y API Key)
+- URL de webhook de n8n (opcional)
+
+CONFIGURACIÓN:
+1. Instalación de dependencias mediante pip install -r requirements.txt
+2. Configuración de secrets creando archivo .streamlit/secrets.toml y configurando credenciales de Supabase y n8n
+3. Ejecución local mediante streamlit run app.py
+4. Ejecución con Docker mediante docker-compose up
+
+VARIABLES DE ENTORNO:
+- SUPABASE_URL: URL de la instancia de Supabase
+- SUPABASE_KEY: API Key de Supabase
+- N8N_BASE_URL: URL base de n8n (opcional)
+- N8N_EMAIL_WEBHOOK_URL: URL del webhook de n8n para envío de emails (opcional)
+
+METODOLOGÍA DE DESARROLLO:
+
+ENFOQUE DE DESARROLLO:
+- Desarrollo Iterativo: Construcción incremental de funcionalidades
+- Modularidad: Separación de concerns en módulos independientes
+- Reutilización de Código: Componentes reutilizables para operaciones comunes
+- Validación Continua: Validación de datos en cada etapa del proceso
+
+ESTRUCTURA DEL CÓDIGO:
+- Organización Modular: Separación por funcionalidades (páginas, config, utils)
+- Cliente de Base de Datos: Abstracción de operaciones de base de datos
+- Cliente de n8n: Abstracción de comunicación con n8n
+- Componentes de UI: Funciones reutilizables para renderizado de componentes
+
+PRUEBAS Y VALIDACIÓN:
+- Pruebas Manuales: Validación de funcionalidades mediante pruebas manuales
+- Validación de Datos: Validación de entrada en formularios
+- Health Checks: Verificación de conexión con servicios externos
+- Manejo de Errores: Gestión de errores en operaciones de base de datos y APIs
+
+CONCLUSIONES:
+El proyecto desarrolla una solución completa de facturación automática que integra interfaz de usuario moderna utilizando Streamlit, base de datos en la nube con Supabase para almacenamiento escalable y seguro, automatización mediante integración con n8n para procesos automatizados, análisis en tiempo real con dashboard que incluye métricas y visualizaciones interactivas, generación de documentos con exportación de facturas en formato PDF, y comunicación automatizada con envío automático de facturas por correo electrónico. El sistema es escalable, mantenible y fácil de desplegar, proporcionando una solución completa para la gestión de facturación en pequeñas y medianas empresas.
+

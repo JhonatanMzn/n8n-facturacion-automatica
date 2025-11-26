@@ -1,0 +1,12 @@
+# Dependencias básicas (versiones más compatibles)
+streamlit==1.28.0
+requests==2.31.0
+pandas==2.0.3
+plotly==5.15.0
+openpyxl==3.1.2
+
+# Base de datos Supabase (versión estable sin proxy issue)
+supabase==2.0.3
+httpx==0.24.1
+fpdf2==2.7.8
+

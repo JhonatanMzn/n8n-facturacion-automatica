@@ -1,0 +1,39 @@
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git
+.gitignore
+
+# Logs
+*.log
+
+# Tests
+tests/
+.pytest_cache/
+
+# Streamlit (no incluir secrets en imagen)
+.streamlit/secrets.toml
+
+# Documentación (opcional)
+*.md
+
