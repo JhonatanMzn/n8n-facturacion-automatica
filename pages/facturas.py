@@ -188,7 +188,7 @@ def render_facturas():
     
     # Verificar si se debe crear una nueva factura para un cliente específico
     if st.session_state.get('nuevo_factura_cliente'):
-        render_nueva_factura(db, cliente_id=st.session_state.nuevo_factura_cliente)
+        render_nueva_factura(db, n8n, cliente_id=st.session_state.nuevo_factura_cliente)
         return
     
     # Tabs principales
@@ -198,7 +198,7 @@ def render_facturas():
         render_listado_facturas(db, n8n)
     
     with tab2:
-        render_nueva_factura(db)
+        render_nueva_factura(db, n8n)
     
     with tab3:
         render_analisis_facturas(db)
@@ -536,7 +536,7 @@ def render_detalles_factura(db, n8n, factura_id: str):
                 st.rerun()
 
 
-def render_nueva_factura(db, cliente_id: Optional[str] = None):
+def render_nueva_factura(db, n8n, cliente_id: Optional[str] = None):
     """Renderiza el formulario para crear una nueva factura"""
     st.subheader("➕ Crear Nueva Factura")
     
@@ -775,6 +775,42 @@ def render_nueva_factura(db, cliente_id: Optional[str] = None):
                         del st.session_state.creando_factura
                     
                     if items_creados:
+                        # Enviar datos al webhook de n8n para procesar la factura
+                        try:
+                            # Obtener datos del cliente
+                            cliente_data = db.get_cliente_by_id(cliente_id_form)
+                            
+                            if cliente_data:
+                                # Preparar el payload para n8n
+                                items_webhook = [
+                                    {
+                                        "descripcion": item['descripcion'],
+                                        "cantidad": item['cantidad'],
+                                        "precio": item['precio_unitario']
+                                    }
+                                    for item in st.session_state.items_factura
+                                ]
+                                
+                                payload_n8n = {
+                                    "cliente_id": cliente_data.get('id', ''),
+                                    "cliente_ruc": cliente_data.get('ruc', ''),
+                                    "cliente_razon_social": cliente_data.get('razon_social', ''),
+                                    "cliente_nombre": cliente_data.get('razon_social', ''),
+                                    "cliente_email": cliente_data.get('email', ''),
+                                    "cliente_telefono": cliente_data.get('telefono', ''),
+                                    "total": round(total, 2),
+                                    "items": items_webhook
+                                }
+                                
+                                # Enviar al webhook de n8n
+                                with st.spinner("Enviando factura a n8n..."):
+                                    response_n8n = n8n.enviar_factura_email_webhook(payload_n8n)
+                                
+                                if response_n8n.get('success') == False:
+                                    st.warning(f"⚠️ Factura creada pero hubo un problema al enviar a n8n: {response_n8n.get('error', 'Error desconocido')}")
+                        except Exception as e:
+                            st.warning(f"⚠️ Factura creada pero hubo un problema al enviar a n8n: {str(e)}")
+                        
                         # Limpiar ítems
                         st.session_state.items_factura = []
                         
